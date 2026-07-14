@@ -7,9 +7,9 @@ Generic (no fastverk coupling); the reusable build layer for `fastverk/site`, do
 portals, and blogs. Sibling of `rules_fastverk_plugin` / `rules_ci` / `rules_meridian`
 in `tomato-bazel`; publish to the bazel-registry for consumption.
 
-> **Status: first pass.** The Node build in `fastverk/site` proves the site; this ruleset
-> wraps `astro build` for Bazel. Validate the `astro_bin` label + `chdir` against your
-> repo's `aspect_rules_js` version before relying on RBE execution.
+> **Status: validated.** `astro_site` builds `fastverk/site` (19 pages) hermetically as a
+> single `JsRunBinary` action on Bazel 7.4.1 + `aspect_rules_js` 2.1.3, producing the static
+> `dist/` TreeArtifact — remotely cacheable / RBE-eligible.
 
 ## Use
 
