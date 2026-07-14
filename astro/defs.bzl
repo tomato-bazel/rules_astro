@@ -76,7 +76,8 @@ def astro_dev(name, srcs, astro_bin, config = "astro.config.mjs", data = [], nod
         inputs = inputs + [node_modules]
     js_run_devserver(
         name = name,
-        srcs = inputs,
+        # js_run_devserver materializes inputs via `data`, not `srcs`.
+        data = inputs,
         tool = astro_bin,
         args = ["dev"],
         chdir = native.package_name(),
