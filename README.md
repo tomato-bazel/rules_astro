@@ -28,19 +28,21 @@ use_repo(npm, "npm")
 
 ```starlark
 load("@aspect_rules_js//npm:defs.bzl", "npm_link_all_packages")
+load("@npm//:astro/package_json.bzl", astro_bin = "bin")
 load("@rules_astro//astro:defs.bzl", "astro_site", "astro_dev")
 
 npm_link_all_packages(name = "node_modules")
+astro_bin.astro_binary(name = "astro_tool")   # the astro CLI as a js_binary
 
 astro_site(
     name = "build",                     # -> dist/ (static, hermetic, RBE-cacheable)
-    srcs = glob(["src/**", "public/**"]),
-    config = "astro.config.mjs",
+    srcs = glob(["src/**", "public/**"]) + ["astro.config.mjs", "package.json", "tsconfig.json"],
+    astro_bin = ":astro_tool",
+    node_modules = ":node_modules",
     data = [":features_json"],          # generated inputs (feature catalog, OG cards)
-    astro_bin = ":node_modules/astro/dir",
 )
 
-astro_dev(name = "dev", srcs = glob(["src/**", "public/**"]))
+astro_dev(name = "dev", srcs = glob(["src/**", "public/**"]), astro_bin = ":astro_tool", node_modules = ":node_modules")
 ```
 
 ```sh
