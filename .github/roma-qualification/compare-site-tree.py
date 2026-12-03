@@ -22,8 +22,11 @@ def manifest(root: Path) -> dict[str, str]:
                 entries[name] = "directory"
                 pending.append(entry)
             elif entry.is_file():
+                digest = hashlib.sha256()
                 with entry.open("rb") as source:
-                    entries[name] = hashlib.file_digest(source, "sha256").hexdigest()
+                    for chunk in iter(lambda: source.read(1024 * 1024), b""):
+                        digest.update(chunk)
+                entries[name] = digest.hexdigest()
             else:
                 raise ValueError(f"Unexpected file type in site output: {entry}")
     if not any(value != "directory" for value in entries.values()):
