@@ -95,7 +95,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/roma-evidence"
           git rev-parse HEAD > "$RUNNER_TEMP/roma-evidence/commit.txt"
           git -C rules-under-test rev-parse HEAD >> "$RUNNER_TEMP/roma-evidence/commit.txt"
-          tar -C "roma-out/bin/build" -cf "$RUNNER_TEMP/roma-evidence/site.tar" .
+          test -d "roma-out/bin/dist"
+          tar -C "roma-out/bin/dist" -cf "$RUNNER_TEMP/roma-evidence/site.tar" .
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -165,7 +166,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/bazel-evidence"
           git rev-parse HEAD > "$RUNNER_TEMP/bazel-evidence/commit.txt"
           git -C rules-under-test rev-parse HEAD >> "$RUNNER_TEMP/bazel-evidence/commit.txt"
-          tar -C "bazel-bin/build" -cf "$RUNNER_TEMP/bazel-evidence/site.tar" .
+          test -d "bazel-bin/dist"
+          tar -C "bazel-bin/dist" -cf "$RUNNER_TEMP/bazel-evidence/site.tar" .
       - uses: actions/upload-artifact@v4
         if: always()
         with:
