@@ -47,6 +47,7 @@ jobs:
           test "$revision" = "$GITHUB_SHA"
           printf '\ngit_override(module_name = "rules_astro", remote = "https://github.com/tomato-bazel/rules_astro.git", commit = "%s")\n' \
             "$revision" >> MODULE.bazel
+          bash rules-under-test/.github/roma-qualification/patch-aspect-lifecycle.sh
       - name: Mint Roma release-read token
         id: roma_read
         uses: actions/create-github-app-token@v2
@@ -140,6 +141,7 @@ jobs:
           test "$revision" = "$GITHUB_SHA"
           printf '\ngit_override(module_name = "rules_astro", remote = "https://github.com/tomato-bazel/rules_astro.git", commit = "%s")\n' \
             "$revision" >> MODULE.bazel
+          bash rules-under-test/.github/roma-qualification/patch-aspect-lifecycle.sh
       - uses: bazel-contrib/setup-bazel@bbf8fe8b219f642c7f8bc673215f28eb1d9dec51
         with:
           bazelisk-cache: false
