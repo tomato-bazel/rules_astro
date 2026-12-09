@@ -12,9 +12,12 @@ concurrency:
   group: roma-qualification-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  DO_NOT_TRACK: "1"
+
 jobs:
   roma:
-    name: Roma alpha.5 on Boston
+    name: Roma on Boston
     if: ${{ github.ref == 'refs/heads/ci/roma-qualification' && !github.event.deleted }}
     runs-on: boston-linux-x64-roma-ci
     timeout-minutes: 60
