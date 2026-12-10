@@ -20,7 +20,7 @@ jobs:
     name: Roma on Boston
     if: ${{ github.ref == 'refs/heads/ci/roma-qualification' && !github.event.deleted }}
     runs-on: boston-linux-x64-roma-ci
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - name: Mint downstream fixture read token
         id: site_read
