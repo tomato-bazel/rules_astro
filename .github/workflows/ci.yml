@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: astro-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DO_NOT_TRACK: "1"
+
+jobs:
+  roma:
+    name: Roma on Boston
+    runs-on: boston-linux-x64-roma-ci
+    timeout-minutes: 120
+    steps:
+      - name: Mint downstream fixture read token
+        id: site_read
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.FASTVERK_APP_ID }}
+          private-key: ${{ secrets.FASTVERK_APP_PRIVATE_KEY }}
+          owner: tomato-bazel
+          repositories: site
+          permission-contents: read
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: tomato-bazel/site
+          ref: c3c7837979bdcb22cbda44e6411def754594bb0e
+          token: ${{ steps.site_read.outputs.token }}
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: rules-under-test
+          persist-credentials: false
+      - name: Select the checked-out Astro rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          revision=$(git -C rules-under-test rev-parse HEAD)
+          test "$revision" = "$GITHUB_SHA"
+          printf '\ngit_override(module_name = "rules_astro", remote = "https://github.com/tomato-bazel/rules_astro.git", commit = "%s")\n' \
+            "$revision" >> MODULE.bazel
+          bash rules-under-test/.github/roma-qualification/patch-aspect-lifecycle.sh
+      - name: Mint Roma release-read token
+        id: roma_read
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.FASTVERK_APP_ID }}
+          private-key: ${{ secrets.FASTVERK_APP_PRIVATE_KEY }}
+          owner: tomato-bazel
+          repositories: roma
+          permission-contents: read
+      - name: Isolate Roma from Bazel and host caches
+        id: environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          scratch=$(mktemp -d "$RUNNER_TEMP/roma-qualification.XXXXXX")
+          mkdir "$scratch/home" "$scratch/bin"
+          ln -s "$(command -v gh)" "$scratch/bin/gh"
+          isolated_path="$scratch/bin:/usr/bin:/bin"
+          if PATH="$isolated_path" command -v bazel || PATH="$isolated_path" command -v bazelisk; then
+            echo "::error::Bazel must be absent from the Roma PATH."
+            exit 1
+          fi
+          printf 'home=%s\npath=%s\n' "$scratch/home" "$isolated_path" >> "$GITHUB_OUTPUT"
+      - name: Build and test the static site with Roma
+        uses: tomato-bazel/setup-tbzl/roma@d4198ff8b1317fa5d1f86e5b2bbe9d2d51d139ab # roma-v0.1.0
+        env:
+          HOME: ${{ steps.environment.outputs.home }}
+          PATH: ${{ steps.environment.outputs.path }}
+        with:
+          version: v0.1.0-alpha.6
+          source: 2b152d318b73d8aacaadf247d90318f7e8566f18
+          sha256: 194c2509e2abafbe978536d2654f8ecbd9978dbd50dcbfc46bb68e77d19cee29
+          release-token: ${{ steps.roma_read.outputs.token }}
+          resolve-native-modules: 'true'
+          registries: |
+            https://registry.tbzl.dev
+            https://bcr.bazel.build
+          build-args: |
+            --jobs=2
+            //:build
+          test-args: //:smoke_test
+      - name: Retain the static site
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/roma-evidence"
+          git rev-parse HEAD > "$RUNNER_TEMP/roma-evidence/commit.txt"
+          git -C rules-under-test rev-parse HEAD >> "$RUNNER_TEMP/roma-evidence/commit.txt"
+          test -d "roma-out/bin/dist"
+          tar -C "roma-out/bin/dist" -cf "$RUNNER_TEMP/roma-evidence/site.tar" .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: roma-site
+          path: ${{ runner.temp }}/roma-evidence/
+          if-no-files-found: error
+          retention-days: 7

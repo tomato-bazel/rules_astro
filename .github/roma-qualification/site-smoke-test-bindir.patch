@@ -1,0 +1,8 @@
+--- a/BUILD.bazel
++++ b/BUILD.bazel
+@@ -63,4 +63,5 @@
+         "src/content/features.json",
+     ],
+     entry_point = "tools/smoke_test.mjs",
++    env = {"BAZEL_BINDIR": "."},
+ )
