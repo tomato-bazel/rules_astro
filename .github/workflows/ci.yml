@@ -78,9 +78,9 @@ jobs:
           HOME: ${{ steps.environment.outputs.home }}
           PATH: ${{ steps.environment.outputs.path }}
         with:
-          version: v0.1.0-alpha.6
-          source: 2b152d318b73d8aacaadf247d90318f7e8566f18
-          sha256: 194c2509e2abafbe978536d2654f8ecbd9978dbd50dcbfc46bb68e77d19cee29
+          version: v0.1.0-alpha.8
+          source: b846174b84f157193fb6f14d41f70abf86146d27
+          sha256: eecf92ab1f1fd1238db9fd9358ed9d6fbb94ad690c20b082a034d0ab1571f863
           release-token: ${{ steps.roma_read.outputs.token }}
           resolve-native-modules: 'true'
           registries: |
