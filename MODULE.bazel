@@ -19,4 +19,4 @@ bazel_dep(name = "platforms", version = "0.0.10")
 # The node version is pinned by the consumer's toolchain; documented in README.
 
 # README.md and docs/ are generated.
-bazel_dep(name = "rules_readme", version = "0.0.5", dev_dependency = True)
+bazel_dep(name = "rules_readme", version = "0.0.6", dev_dependency = True)
