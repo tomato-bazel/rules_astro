@@ -1,3 +1,4 @@
+<!-- Generated from //docs:README.md.tmpl. Edit that file, then: bazel run //docs:module_readme.write -->
 # rules_astro
 
 Build [Astro](https://astro.build) sites **hermetically under Bazel** — `astro build`
@@ -13,10 +14,18 @@ in `tomato-bazel`; publish to the bazel-registry for consumption.
 
 ## Use
 
-`MODULE.bazel`:
+Add the registry to `.bazelrc`. Bazel asks registries in order, so keep it first:
+
+```
+common --registry=https://registry.tbzl.dev/
+common --registry=https://bcr.bazel.build/
+```
+
+Then in `MODULE.bazel`:
 
 ```starlark
 bazel_dep(name = "rules_astro", version = "0.0.1")
+
 bazel_dep(name = "aspect_rules_js", version = "2.1.3")
 
 npm = use_extension("@aspect_rules_js//npm:extensions.bzl", "npm")
