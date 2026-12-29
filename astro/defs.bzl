@@ -70,7 +70,17 @@ def astro_site(
     )
 
 def astro_dev(name, srcs, astro_bin, config = "astro.config.mjs", data = [], node_modules = None, **kwargs):
-    """`bazel run //site:dev` -> a local Astro dev server."""
+    """`bazel run //site:dev` -> a local Astro dev server.
+
+    Args:
+      name: target name.
+      srcs: the site's sources.
+      astro_bin: the Astro command, a js_binary.
+      config: the Astro configuration file.
+      data: other files the site reads.
+      node_modules: the linked `node_modules` target, if any.
+      **kwargs: forwarded to `js_run_devserver`.
+    """
     inputs = srcs + [config] + list(data)
     if node_modules:
         inputs = inputs + [node_modules]

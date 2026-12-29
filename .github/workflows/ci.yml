@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+  pull_request:
 
 permissions:
   contents: read
@@ -15,8 +16,12 @@ env:
   DO_NOT_TRACK: "1"
 
 jobs:
+  rules:
+    uses: tomato-bazel/setup-tbzl/.github/workflows/rules-ci.yml@v1
+
   roma:
     name: Roma on Boston
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: boston-linux-x64-roma-ci
     timeout-minutes: 120
     steps:
@@ -106,3 +111,14 @@ jobs:
           path: ${{ runner.temp }}/roma-evidence/
           if-no-files-found: error
           retention-days: 7
+
+  gate:
+    name: rules gate
+    if: always()
+    needs: [rules, roma]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: tomato-bazel/setup-tbzl/gate@v1
+        with:
+          needs: ${{ toJSON(needs) }}
+          may-skip: roma
